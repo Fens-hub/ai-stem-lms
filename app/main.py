@@ -33,6 +33,13 @@ def main():
         print(result["message"])
         print(f"Identified topic: {result['topic']}")
         print(f"Word count: {result['word_count']}")
+        print("\nKey Concepts:")
+        for concept in result["key_concepts"]:
+            print(f"- {concept}")
+
+        print("\nSuggested Prerequisites:")
+        for prerequisite in result["prerequisites"]:
+            print(f"- {prerequisite}")
         print(f"Submitted content: {result['content']}")
     else:
         print(result["message"])

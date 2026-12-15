@@ -1,5 +1,36 @@
-from app.services.teaching_companion import analyse_learning_notes, identify_topic
+from app.services.teaching_companion import (
+    analyse_learning_notes,
+    identify_topic,
+    extract_key_concepts,
+    identify_prerequisites
+)
 
+def test_extracts_key_concepts():
+    notes = "A closed circuit contains a power source and connecting wires."
+
+    result = extract_key_concepts(notes)
+
+    assert "closed circuit" in result
+    assert "power source" in result
+    assert "connecting wires" in result
+
+
+def test_identifies_electricity_prerequisites():
+    result = identify_prerequisites("electricity")
+
+    assert "Basic understanding of atoms" in result
+    assert "Conductors and insulators" in result
+
+
+def test_analysis_includes_concepts_and_prerequisites():
+    notes = "A closed circuit contains a power source and connecting wires."
+
+    result = analyse_learning_notes(notes)
+
+    assert result["topic"] == "electricity"
+    assert "closed circuit" in result["key_concepts"]
+    assert len(result["prerequisites"]) > 0
+    
 def test_accepts_learning_notes():
     notes = "Introduction to electricity and circuits"
 
