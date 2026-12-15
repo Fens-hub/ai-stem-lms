@@ -1,86 +1,15 @@
-def identify_topic(notes):
-    """Identify a STEM topic from the learning notes."""
+from app.services.gemini_service import analyse_with_gemini
 
-    topics = {
-        "electricity": ["electricity", "circuit", "voltage", "current"],
-        "robotics": ["robot", "robotics", "sensor", "actuator"],
-        "programming": ["python", "programming", "code", "variable"],
-        "electronics": ["resistor", "capacitor", "transistor", "breadboard"]
-    }
-
-    notes = notes.lower()
-
-    for topic, keywords in topics.items():
-        for keyword in keywords:
-            if keyword in notes:
-                return topic
-
-    return "Topic not identified"
-
-
-def extract_key_concepts(notes):
-    """Extract recognised concepts from learning notes."""
-
-    concepts = [
-        "power source",
-        "connecting wires",
-        "electrical circuit",
-        "closed circuit",
-        "open circuit",
-        "voltage",
-        "current",
-        "resistor",
-        "sensor",
-        "actuator",
-        "variable",
-        "programming"
-    ]
-
-    notes = notes.lower()
-
-    return [
-        concept for concept in concepts
-        if concept in notes
-    ]
-
-
-def identify_prerequisites(topic):
-    """Suggest prerequisite knowledge for a STEM topic."""
-
-    prerequisites = {
-        "electricity": [
-            "Basic understanding of atoms",
-            "Conductors and insulators",
-            "Basic energy concepts"
-        ],
-        "robotics": [
-            "Basic programming concepts",
-            "Understanding of sensors",
-            "Basic electronics"
-        ],
-        "programming": [
-            "Basic logical thinking",
-            "Understanding of instructions",
-            "Basic mathematical concepts"
-        ],
-        "electronics": [
-            "Basic electricity concepts",
-            "Understanding of electrical components",
-            "Basic circuit knowledge"
-        ]
-    }
-
-    return prerequisites.get(topic, [])
 
 def analyse_learning_notes(notes):
     """
-    Analyse learning notes provided by an educator.
+    Analyse learning notes submitted by an educator using Gemini.
 
     Args:
         notes (str): Learning material submitted by an educator.
 
     Returns:
-        dict: A structured report about the submitted notes.
+        dict: A structured AI-generated analysis report.
     """
 
     # Check whether the educator provided any notes.
@@ -91,27 +20,29 @@ def analyse_learning_notes(notes):
         }
 
     # Count the words in the learning material.
-    words = notes.split()
-    word_count = len(words)
+    word_count = len(notes.split())
 
-    # Identify the STEM topic.
-    topic = identify_topic(notes)
+    try:
+        # Send the notes to Gemini for analysis.
+        analysis = analyse_with_gemini(notes)
 
-    # Extract key concepts.
-    key_concepts = extract_key_concepts(notes)
+        # Combine the AI analysis with our application information.
+        report = {
+            "success": True,
+            "message": "Learning notes analysed successfully.",
+            "word_count": word_count,
+            "content": notes,
+            **analysis
+        }
 
-    # Identify suggested prerequisites.
-    prerequisites = identify_prerequisites(topic)
+        return report
 
-    # Prepare a structured analysis report.
-    report = {
-        "success": True,
-        "message": "Learning notes received successfully.",
-        "topic": topic,
-        "word_count": word_count,
-        "key_concepts": key_concepts,
-        "prerequisites": prerequisites,
-        "content": notes
-    }
-
-    return report
+    except Exception:
+        return {
+            "success": False,
+            "message": (
+                "The AI analysis could not be completed. "
+                "Please check your connection and API configuration, "
+                "then try again."
+            )
+        }

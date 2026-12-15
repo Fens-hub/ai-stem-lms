@@ -1,19 +1,13 @@
+from app.services.gemini_service import analyse_with_gemini
 
-from dotenv import load_dotenv
-from google import genai
+notes = """
+An electrical circuit is a closed path through which electric current flows.
+A simple circuit contains a battery, connecting wires, and a bulb.
+A switch can open or close the circuit.
+"""
 
-# Load our private API key.
-load_dotenv()
+result = analyse_with_gemini(notes)
 
-# Connect to Gemini.
-client = genai.Client()
-
-# Send our first prompt.
-response = client.interactions.create(
-    model="gemini-3.8-flash",
-    input="Explain what an electrical circuit is in simple language for a 12-year-old learner."
-)
-
-# Display Gemini's response.
-print("\nGemini says:\n")
-print(response.output_text)
+for section, content in result.items():
+    print(f"\n{section.replace('_', ' ').title()}:")
+    print(content)

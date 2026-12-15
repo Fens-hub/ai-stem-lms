@@ -1,4 +1,3 @@
-# Import the notes analysis function from our service.
 from app.services.teaching_companion import analyse_learning_notes
 
 
@@ -7,7 +6,6 @@ def main():
     print("       AI STEM LEARNING MANAGEMENT")
     print("========================================")
 
-    # Ask the educator to enter their learning notes.
     print("\nEnter your STEM learning notes.")
     print("Type END on a new line when you are finished.\n")
 
@@ -23,27 +21,31 @@ def main():
 
     notes = "\n".join(lines)
 
-    # Send the notes to the Teaching Companion.
     result = analyse_learning_notes(notes)
 
-    # Display the analysis report.
-    print("\n---------- ANALYSIS REPORT ----------")
+    print("\n---------- TEACHING COMPANION REPORT ----------")
 
     if result["success"]:
         print(result["message"])
-        print(f"Identified topic: {result['topic']}")
+        print(f"\nTopic: {result['topic']}")
         print(f"Word count: {result['word_count']}")
-        print("\nKey Concepts:")
-        for concept in result["key_concepts"]:
-            print(f"- {concept}")
 
-        print("\nSuggested Prerequisites:")
-        for prerequisite in result["prerequisites"]:
-            print(f"- {prerequisite}")
-        print(f"Submitted content: {result['content']}")
+        sections = {
+            "Key Concepts": "key_concepts",
+            "Prerequisites": "prerequisites",
+            "Possible Misconceptions": "possible_misconceptions",
+            "Practical Activities": "practical_activities",
+            "Assessment Questions": "assessment_questions"
+        }
+
+        for title, key in sections.items():
+            print(f"\n{title}:")
+
+            for item in result[key]:
+                print(f"- {item}")
+
     else:
         print(result["message"])
-        
 
 
 if __name__ == "__main__":
